@@ -1,0 +1,19 @@
+name: Compilar APK
+on: [push, workflow_dispatch]
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Descomprimir zip (si se subió así)
+        run: if [ -f estudio-de-radio.zip ]; then unzip -o estudio-de-radio.zip; fi
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.10.2' }
+      - run: gradle assembleDebug --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EstudioDeRadio-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
